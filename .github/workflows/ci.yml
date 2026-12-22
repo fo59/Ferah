@@ -16,7 +16,7 @@ jobs:
         os: [macos-latest, ubuntu-22.04]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: clippy, rustfmt
@@ -43,7 +43,7 @@ jobs:
     # this list (docs/schema links and the browser-only speed test page).
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Check URLs in source
         run: |
           allowed='https://github.com/fo59/Ferah|https://speed.cloudflare.com|http://ipc.localhost|http://www.w3.org/2000/svg|https://schema.tauri.app/config/2|https://rust-lang.github.io'
@@ -55,7 +55,7 @@ jobs:
   audit:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: EmbarkStudios/cargo-deny-action@v2
         with:
           manifest-path: src-tauri/Cargo.toml

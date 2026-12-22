@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, ubuntu-22.04]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - name: Linux dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - name: Format
+        working-directory: src-tauri
+        run: cargo fmt --check
+      - name: Clippy
+        working-directory: src-tauri
+        run: cargo clippy --all-targets --locked -- -D warnings
+      - name: Tests
+        working-directory: src-tauri
+        run: cargo test --locked
+
+  no-network:
+    # Ferah must not talk to the internet. Any URL in the code has to be on
+    # this list (docs/schema links and the browser-only speed test page).
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check URLs in source
+        run: |
+          allowed='https://github.com/fo59/Ferah|https://speed.cloudflare.com|http://ipc.localhost|http://www.w3.org/2000/svg|https://schema.tauri.app/config/2|https://rust-lang.github.io'
+          found=$(grep -rhoE "https?://[a-zA-Z0-9./_-]+" src-tauri/src ui src-tauri/tauri.conf.json | sort -u | grep -vE "^($allowed)" || true)
+          if [ -n "$found" ]; then echo "Unexpected URLs:"; echo "$found"; exit 1; fi
+          # The only socket the app opens is to local Ollama.
+          grep -rn "TcpStream::connect" src-tauri/src | grep -v "ollama.rs" && exit 1 || true
+
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: EmbarkStudios/cargo-deny-action@v2
+        with:
+          manifest-path: src-tauri/Cargo.toml
+          command: check advisories bans sources

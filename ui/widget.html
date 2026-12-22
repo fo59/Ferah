@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en" data-theme="glass-dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ferah Widget</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body data-mode="widget">
+  <div class="shell" data-tauri-drag-region>
+    <div class="w-head" data-tauri-drag-region>
+      <span class="logo" data-tauri-drag-region></span>
+      <span class="grow" id="w-health" data-tauri-drag-region>System</span>
+      <button class="icon-btn" data-action="open-main" aria-label="Open">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M10 14 21 3M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5"/></svg>
+      </button>
+      <button class="icon-btn" data-action="hide" aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div class="w-rows" data-tauri-drag-region>
+      <div class="w-row" data-tauri-drag-region><span class="k">CPU</span><div class="meter"><i id="w-cpu-bar"></i></div><span class="v num" id="w-cpu">—</span></div>
+      <div class="w-row" data-tauri-drag-region><span class="k">RAM</span><div class="meter"><i id="w-mem-bar"></i></div><span class="v num" id="w-mem">—</span></div>
+      <div class="w-row" data-tauri-drag-region><span class="k">GPU</span><div class="meter"><i id="w-gpu-bar"></i></div><span class="v num" id="w-gpu">—</span></div>
+      <div class="w-row" data-tauri-drag-region><span class="k" data-i18n="temp_short">TEMP</span><div class="meter" id="w-temp-meter"><i id="w-temp-bar"></i></div><span class="v num" id="w-temp">—</span></div>
+    </div>
+    <div class="w-net num" data-tauri-drag-region><span class="w-arrow"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg><b id="w-rx">—</b></span><span class="w-arrow up"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg><b id="w-tx">—</b></span></div>
+  </div>
+  <script src="i18n.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

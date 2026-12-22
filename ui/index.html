@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en" data-theme="glass-dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ferah</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body data-mode="main">
+  <div class="shell">
+    <header class="titlebar" data-tauri-drag-region>
+      <div class="brand" data-tauri-drag-region><span class="logo"></span><span data-i18n="app" data-tauri-drag-region>Ferah</span></div>
+      <div id="health" class="pill" data-tauri-drag-region>&nbsp;</div>
+      <div class="actions">
+        <button class="icon-btn" data-action="toggle-widget" data-i18n-title="widget" aria-label="Widget">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg>
+        </button>
+        <button class="icon-btn" id="btn-pin" data-action="toggle-pin" data-i18n-title="pin" aria-label="Pin">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76V6h6v4.76a2 2 0 0 0 1.11 1.79l1.78.9A2 2 0 0 1 19 15.24V17H5v-1.76a2 2 0 0 1 1.11-1.79l1.78-.9A2 2 0 0 0 9 10.76Z"/><path d="M8 2h8"/></svg>
+        </button>
+        <button class="icon-btn" data-action="hide" aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <nav class="tabs">
+      <div class="tab-slider"></div>
+      <button class="active" data-tab="overview" data-i18n="tab_overview">Overview</button>
+      <button data-tab="processes" data-i18n="tab_processes">Processes</button>
+      <button data-tab="dev" data-i18n="tab_dev">Dev</button>
+      <button data-tab="settings" data-i18n="tab_settings">Settings</button>
+    </nav>
+
+    <main>
+      <!-- OVERVIEW -->
+      <section class="view active" id="view-overview">
+        <div class="card hero">
+          <div class="gauge">
+            <div class="ring" id="ring-cpu"></div>
+            <div class="gauge-sub num" id="cpu-sub">—</div>
+          </div>
+          <div class="gauge">
+            <div class="ring" id="ring-mem"></div>
+            <div class="gauge-sub num" id="mem-sub">—</div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card stat">
+            <div class="card-title"><span>GPU</span><span class="right" id="gpu-name"></span></div>
+            <div class="value num" id="gpu-val">—</div>
+            <div class="sub num" id="gpu-sub">&nbsp;</div>
+            <div class="meter"><i id="gpu-bar"></i></div>
+          </div>
+          <div class="card stat">
+            <div class="card-title"><span data-i18n="temp">Temperature</span></div>
+            <div class="value num" id="temp-val">—</div>
+            <div class="sub num" id="temp-sub">&nbsp;</div>
+            <div class="meter" id="temp-meter"><i id="temp-bar"></i></div>
+          </div>
+          <div class="card stat">
+            <div class="card-title"><span data-i18n="network">Network</span></div>
+            <div class="net-row num"><span class="arrow"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></span><span id="net-rx">—</span></div>
+            <div class="net-row num"><span class="arrow up"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></span><span id="net-tx">—</span></div>
+          </div>
+          <div class="card stat">
+            <div class="card-title"><span data-i18n="disk">Disk</span></div>
+            <div class="value num" id="disk-val">—</div>
+            <div class="sub num" id="disk-sub">&nbsp;</div>
+            <div class="meter"><i id="disk-bar"></i></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span data-i18n="activity">Activity</span>
+            <span class="legend"><span><i style="background:var(--accent)"></i>CPU</span><span><i style="background:var(--accent-2)"></i>RAM</span><span><i style="background:var(--accent-3)"></i>GPU</span></span>
+          </div>
+          <svg class="spark" id="spark" viewBox="0 0 300 54" preserveAspectRatio="none"></svg>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span data-i18n="memory">Memory</span><span class="right num" id="swap-info"></span></div>
+          <div class="stack" id="mem-stack"></div>
+          <div class="stack-legend num" id="mem-legend"></div>
+        </div>
+
+        <div class="card" id="battery-card" hidden>
+          <div class="card-title"><span data-i18n="battery">Battery</span><span class="right num" id="battery-right"></span></div>
+          <div class="battery-row">
+            <div class="value num" id="battery-val">—</div>
+            <div class="battery-meta num" id="battery-meta"></div>
+          </div>
+          <div class="meter"><i id="battery-bar"></i></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span data-i18n="health">Health</span><span class="right num" id="load-info"></span></div>
+          <div class="issues" id="issues"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span data-i18n="security">Security</span><span class="right" data-i18n="read_only">Read-only</span></div>
+          <div class="checklist" id="security-list"></div>
+        </div>
+
+        <button class="relax" id="relax-btn" data-action="relax">
+          <span class="bolt"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg></span>
+          <span><div class="t1" id="relax-t1">Relax system</div><div class="t2 num" id="relax-t2">&nbsp;</div></span>
+        </button>
+      </section>
+
+      <!-- PROCESSES -->
+      <section class="view" id="view-processes">
+        <div class="toolbar">
+          <input class="search" id="search" type="search" spellcheck="false" autocomplete="off" />
+          <div class="seg" id="sort-seg">
+            <button class="active" data-sort="memory">RAM</button>
+            <button data-sort="cpu">CPU</button>
+          </div>
+          <div class="seg"><button id="sys-toggle" data-action="toggle-system" data-i18n="system_short">Sys</button></div>
+        </div>
+        <div class="card list" id="proc-list"></div>
+      </section>
+
+      <!-- DEV -->
+      <section class="view" id="view-dev">
+        <div class="card list" id="ollama-card" hidden></div>
+        <div class="card list" id="ports-card"></div>
+        <div id="dev-list" class="stack-col"></div>
+        <div class="card list" id="clean-card"></div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section class="view" id="view-settings">
+        <div class="card">
+          <div class="card-title"><span data-i18n="appearance">Appearance</span></div>
+          <div class="set-row"><span class="lbl" data-i18n="language">Language</span>
+            <select class="sel" data-setting="language"><option value="auto">Auto</option><option value="en">English</option><option value="tr">Türkçe</option></select></div>
+          <div class="set-row"><span class="lbl" data-i18n="theme">Theme</span><select class="sel" id="theme-select" data-setting="theme"></select></div>
+          <div class="set-row"><div><div class="lbl" data-i18n="custom_themes">Custom themes</div><div class="hint" data-i18n="custom_themes_hint">JSON files with CSS colors</div></div>
+            <button class="btn sm" data-action="open-themes" data-i18n="open_folder">Open folder</button></div>
+          <div class="set-row"><span class="lbl" data-i18n="tray">Menu bar</span>
+            <select class="sel" data-setting="tray">
+              <option value="both" data-i18n="tray_both">CPU + RAM</option>
+              <option value="cpu">CPU</option>
+              <option value="mem">RAM</option>
+              <option value="icon" data-i18n="tray_icon">Icon only</option>
+            </select></div>
+          <div class="set-row"><span class="lbl" data-i18n="temp_unit">Temperature unit</span>
+            <select class="sel" data-setting="temp_unit"><option value="c">°C</option><option value="f">°F</option></select></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span data-i18n="behavior">Behavior</span></div>
+          <div class="set-row"><div><div class="lbl" data-i18n="refresh">Refresh rate</div><div class="hint" data-i18n="refresh_hint">Slower = even lighter</div></div>
+            <select class="sel" data-setting="refresh_ms" data-number>
+              <option value="1000">1 s</option><option value="2000">2 s</option><option value="3000">3 s</option><option value="5000">5 s</option>
+            </select></div>
+          <div class="set-row"><span class="lbl" data-i18n="launch_login">Launch at login</span><label class="switch"><input type="checkbox" id="autostart" /><span></span></label></div>
+          <div class="set-row"><span class="lbl" data-i18n="show_widget">Desktop widget</span><label class="switch"><input type="checkbox" data-setting="widget" /><span></span></label></div>
+          <div class="set-row"><span class="lbl" data-i18n="on_top">Keep panel on top</span><label class="switch"><input type="checkbox" data-setting="always_on_top" /><span></span></label></div>
+          <div class="set-row"><span class="lbl" data-i18n="hide_blur">Hide when clicking outside</span><label class="switch"><input type="checkbox" data-setting="hide_on_blur" /><span></span></label></div>
+          <div class="set-row"><div><div class="lbl" data-i18n="notify">Notifications</div><div class="hint" data-i18n="notify_hint">Heat, throttling, critical memory</div></div><label class="switch"><input type="checkbox" data-setting="notify" /><span></span></label></div>
+          <div class="set-row"><div><div class="lbl" data-i18n="speedtest">Internet speed test</div><div class="hint" data-i18n="speedtest_hint">Opens Cloudflare in your browser</div></div><button class="btn sm" data-action="open-speedtest" data-i18n="open">Open</button></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span data-i18n="relax_settings">Relax button</span></div>
+          <div class="hint" data-i18n="relax_hint" style="margin-bottom:4px">What should one click stop?</div>
+          <div class="checks" id="relax-checks"></div>
+          <div class="set-row"><div><div class="lbl" data-i18n="escalate">Force-quit if unresponsive</div><div class="hint" data-i18n="escalate_hint">SIGTERM first, SIGKILL after 3 s</div></div>
+            <label class="switch"><input type="checkbox" data-setting="escalate" /><span></span></label></div>
+        </div>
+
+        <div class="card about" id="about"></div>
+        <button class="btn" data-action="quit" data-i18n="quit">Quit Ferah</button>
+      </section>
+    </main>
+
+    <footer>
+      <span class="self num" id="self-usage">—</span>
+      <span class="num" id="uptime">—</span>
+    </footer>
+    <div class="toast" id="toast"></div>
+  </div>
+  <script src="i18n.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

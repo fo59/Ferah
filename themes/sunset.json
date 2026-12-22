@@ -1,0 +1,12 @@
+{
+  "name": "Sunset",
+  "dark": true,
+  "vars": {
+    "--bg": "rgba(40, 22, 30, 0.45)",
+    "--accent": "#ff7a59",
+    "--accent-2": "#ffb347",
+    "--accent-3": "#ffd56b",
+    "--glow-1": "rgba(255, 122, 89, 0.16)",
+    "--glow-2": "rgba(255, 179, 71, 0.12)"
+  }
+}

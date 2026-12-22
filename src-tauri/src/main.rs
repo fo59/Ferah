@@ -46,6 +46,10 @@ struct AppState {
     config_dir: PathBuf,
     wake: AtomicBool,
     main_visible: AtomicBool,
+    /// True when the panel was opened as a normal window (app launch, Dock,
+    /// menu, widget) rather than as a popover from the tray icon. A pinned
+    /// panel stays on screen when it loses focus.
+    main_pinned: AtomicBool,
     widget_visible: AtomicBool,
     last_blur_hide: Mutex<Option<Instant>>,
     clean_items: Mutex<Vec<cleaner::Item>>,
@@ -66,12 +70,14 @@ fn show_main(app: &AppHandle, near: Option<PhysicalPosition<f64>>) {
     let Some(w) = app.get_webview_window("main") else {
         return;
     };
+    let st = app.state::<AppState>();
+    st.main_pinned.store(near.is_none(), Ordering::Relaxed);
     if let Some(pos) = near {
         place_near(app, &w, pos);
     }
     let _ = w.show();
+    let _ = w.unminimize();
     let _ = w.set_focus();
-    let st = app.state::<AppState>();
     st.main_visible.store(true, Ordering::Relaxed);
     st.wake.store(true, Ordering::Relaxed);
 }
@@ -660,6 +666,7 @@ fn main() {
                 config_dir,
                 wake: AtomicBool::new(true),
                 main_visible: AtomicBool::new(false),
+                main_pinned: AtomicBool::new(false),
                 widget_visible: AtomicBool::new(false),
                 last_blur_hide: Mutex::new(None),
                 clean_items: Mutex::new(Vec::new()),
@@ -699,7 +706,8 @@ fn main() {
                         let s = lock(&st.settings);
                         (s.hide_on_blur, s.always_on_top)
                     };
-                    if hide && !on_top && st.main_visible.load(Ordering::Relaxed) {
+                    let pinned = st.main_pinned.load(Ordering::Relaxed);
+                    if hide && !on_top && !pinned && st.main_visible.load(Ordering::Relaxed) {
                         *lock(&st.last_blur_hide) = Some(Instant::now());
                         hide_main(app);
                     }
@@ -733,6 +741,14 @@ fn main() {
             set_ui_language,
             quit
         ])
-        .run(tauri::generate_context!())
-        .expect("error while running Ferah");
+        .build(tauri::generate_context!())
+        .expect("error while building Ferah")
+        .run(|_app, _event| {
+            // Opening Ferah again from Finder, Launchpad or Spotlight while it
+            // is already running brings the panel back instead of doing nothing.
+            #[cfg(target_os = "macos")]
+            if let tauri::RunEvent::Reopen { .. } = _event {
+                show_main(_app, None);
+            }
+        });
 }
